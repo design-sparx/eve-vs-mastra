@@ -4,7 +4,7 @@ The same AI agent built twice, once with [eve](https://github.com/vercel/eve) an
 
 This is a comparison, not a benchmark of model quality and not a verdict. Both versions use the same free model, the same instructions and the same tool logic. Only the framework code differs.
 
-> **Status:** both versions build and typecheck. Neither has been run end to end against a live model yet, so the scorecard below is empty on purpose. Results will be filled in from real runs.
+> **Status:** both versions were run live (chat, all four tools, approval, restart, digest, memory) against the free model, driven through each framework's HTTP API. Not yet tested: the interactive UIs (eve's terminal UI, Mastra Studio), production builds, deployment, and Telegram/Slack.
 
 ## The agent
 
@@ -51,18 +51,18 @@ Neither dev server fires schedules on a timer. Trigger the digest by hand:
 
 ## Scorecard
 
-To be filled from real runs.
+From one live run of each, driven through the HTTP APIs, dev servers only.
 
 | Criterion | eve | Mastra |
 |---|---|---|
-| Time to first working version | | |
-| Lines of code written | | |
-| Approval pause works | | |
-| Survives kill/restart while paused | | |
-| Scheduled digest | | |
-| Memory across sessions | | |
-| Debugging / tracing | | |
-| Deploy steps | | |
+| Time to first working version | not measured | not measured |
+| Lines of code written (agent files, tools, schedule, memory) | ~204 | ~246 |
+| Approval pause works | Yes. Custom prompt shown, nothing written until approved | Yes. Generic prompt (tool name and args), nothing written until approved |
+| Survives kill/restart while paused | Yes, but only when restarted with `eve dev --resume` | Yes. Approve after restart; the pending run persisted in the local SQLite file |
+| Scheduled digest | Yes, fired via the dev route | Yes, after fixing a bug (see below), fired via the schedules API |
+| Memory across sessions | Yes. Topics and reported URLs saved; 2nd run chose different sources | Yes. Topic followed in chat used by the digest; 2nd run mostly chose different sources |
+| Debugging / tracing | not compared | not compared |
+| Deploy steps | not tested | not tested |
 
 ## Build notes so far
 
@@ -74,6 +74,16 @@ Observed while building, not benchmarks:
 - **Other models:** eve needed `modelContextWindowTokens` set for an OpenRouter model, because its catalog is the Vercel AI Gateway. Mastra took an `openrouter/...` model string with no extra provider package.
 - **Approval:** one flag on the tool in Mastra (`requireApproval`), a policy helper in eve (`approval: always()`).
 - **Memory in schedules:** eve's `byPrincipal` memory scope turns memory off for scheduled runs, so a fixed scope is needed. Mastra's scheduled run needs a thread and resource ID to get any memory.
+
+Found by running it:
+
+- **Mastra threaded schedules need the thread to exist.** The first manual fire failed with `thread "daily-digest" not found`. Fix: create the thread at startup before registering the schedule.
+- **Mastra doesn't know today's date.** The first digest was headed 2025-12-19 and returned stale news. Fix: build the instructions with the current date. eve's agent ran its built-in `date` command instead.
+- **Mastra dev runs from `src/mastra/public`.** Relative paths (`notes/`, `digests/`, `mastra.db`) land there, not in the project root. They are git-ignored and not served over HTTP in dev, but that folder is copied into the build output, so use absolute paths before deploying.
+- **eve has built-in tools** (`bash`, `web_fetch`) that overlap with some custom ones. The model sometimes used `web_fetch` instead of `fetch_url`.
+- **Digest quality is limited by the free model and search:** the "AI agent frameworks" topic returned security news in one eve run, and Mastra's second run reused the `blog.rust-lang.org` index URL, whose content changes, so URL-based dedupe is imperfect.
+- **eve restart:** without `--resume`, a session from an earlier `eve dev` run stays dormant (per its docs). I only tested with the flag.
+- **Not verified:** whether Mastra Studio keeps the shared `owner` memory ID. All Mastra tests passed the ID explicitly through the API.
 
 ## Caveats
 
