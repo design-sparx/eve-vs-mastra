@@ -14,7 +14,7 @@ It is for:
 
 It is not a benchmark of model quality and not a verdict. Both versions use the same free model, the same instructions and the same tool logic. Only the framework code differs, and the two apps share no code.
 
-> **Status:** both versions were run live (chat, all four tools, approval, restart, digest, memory) against a free model, driven through each framework's HTTP API. Not yet tested: the interactive UIs (eve's terminal UI, Mastra Studio), production builds, deployment, and Telegram/Slack.
+> **Status:** both versions were run live (chat, all four tools, approval, restart, digest, memory) against free models, first OpenRouter and then Gemini, driven through each framework's HTTP API. Not yet tested: the interactive UIs (eve's terminal UI, Mastra Studio), production builds, deployment, and Telegram/Slack.
 
 ## The agent
 
@@ -100,7 +100,7 @@ Ask either agent to save a note, leave the approval unanswered, kill the server 
 
 ## Scorecard
 
-From one live run of each, driven through the HTTP APIs, dev servers only.
+Measured first on an OpenRouter free model, then the digest, memory and approval rows were repeated on `gemini-3.5-flash-lite` with the same outcomes (eve approval and restart on `gemini-3.6-flash`). Driven through the HTTP APIs, dev servers only.
 
 | Criterion | eve | Mastra |
 |---|---|---|
@@ -127,7 +127,9 @@ Observed while building, not benchmarks:
 Found by running it:
 
 - **Mastra threaded schedules need the thread to exist.** The first manual fire failed with `thread "daily-digest" not found`. Fix: create the thread at startup before registering the schedule.
-- **Mastra doesn't know today's date.** The first digest was headed 2025-12-19 and returned stale news. Fix: build the instructions with the current date. eve's agent ran its built-in `date` command instead.
+- **The model doesn't know today's date.** Mastra's first digest was headed 2025-12-19 and returned stale news; fix: build the instructions with the current date. eve's agent ran its built-in `date` command with a stronger model, but the lite Gemini model guessed "June 7, 2026" in two digests, so eve now has `agent/instructions/today.ts` (a `defineDynamic` instruction). After that the lite model searched for the right month.
+- **The lite model sometimes skips tools.** In one Mastra digest run it replied "Done" without calling any tool, because the shared `daily-digest` thread already held an earlier digest. The next run called every tool. A digest costs about 5 to 7 model requests in eve and about the same in Mastra.
+- **Lite digests are thin.** The items are often evergreen articles rather than news, and index pages such as `nextjs.org/blog` can be recorded as "reported", which then blocks them as a source.
 - **Mastra dev runs from `src/mastra/public`.** Relative paths (`notes/`, `digests/`, `mastra.db`) land there, not in the project root. They are git-ignored and not served over HTTP in dev, but that folder is copied into the build output, so use absolute paths before deploying.
 - **eve has built-in tools** (`bash`, `web_fetch`) that overlap with some custom ones. The model sometimes used `web_fetch` instead of `fetch_url`.
 - **Digest quality is limited by the free model and search:** the "AI agent frameworks" topic returned security news in one eve run, and Mastra's second run reused the `blog.rust-lang.org` index URL, whose content changes, so URL-based dedupe is imperfect.
@@ -149,7 +151,7 @@ Issues and pull requests are welcome, especially corrections where a framework w
 
 - Versions tested: eve 1.5.0, `@mastra/core` 1.86.0. Both frameworks move fast, so results apply to those versions.
 - Written from each framework's docs and first-time use. If either would be written differently by its maintainers, corrections are welcome.
-- Free tiers are rate-limited and models vary in tool-calling quality, which can look like a framework problem when it isn't. The first live runs used an OpenRouter free model, and testing both apps exhausted its daily free limit within a day. That is why the repo now uses Gemini. The scorecard results were measured on the OpenRouter model (`nvidia/nemotron-3-ultra-550b-a55b:free`). On Gemini only part of the work has been re-checked. eve: the GitHub, search and fetch tools, approval, and approval after a restart worked on `gemini-3.6-flash`. Mastra: following a topic and the digest trigger worked on `gemini-3.5-flash-lite`, but in the last digest run the model replied "Done" without calling any tool, because the thread already held an earlier digest, so no file was written. Gemini's free tier caps requests per model per day (`GenerateRequestsPerDayPerProjectPerModel-FreeTier`), and one digest is roughly 10 requests, so `gemini-3.6-flash` and `gemini-3.5-flash` ran out during testing. `gemini-3.8-flash` and `gemini-3.7-flash` were overloaded when tried. The repo now uses `gemini-3.5-flash-lite`, whose tool-calling reliability is untested beyond the above.
+- Free tiers are rate-limited and models vary in tool-calling quality, which can look like a framework problem when it isn't. The first live runs used an OpenRouter free model, and testing both apps exhausted its daily free limit within a day, so the repo now uses Gemini. Gemini's free tier caps requests per model per day (`GenerateRequestsPerDayPerProjectPerModel-FreeTier`), so `gemini-3.6-flash` and `gemini-3.5-flash` ran out during testing, and `gemini-3.8-flash` and `gemini-3.7-flash` were overloaded. The default is now `gemini-3.5-flash-lite`. On it: eve ran three digests, the second skipped URLs from the first; Mastra ran a digest, kept its memory across restarts and resumed an approval after a restart. Not re-run on Gemini: eve approval on the lite model, and Mastra's chat tools.
 
 ## License
 
