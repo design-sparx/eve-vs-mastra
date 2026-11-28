@@ -2,7 +2,17 @@
 
 The same AI agent built twice, once with [eve](https://github.com/vercel/eve) and once with [Mastra](https://mastra.ai), so you can compare what each framework takes to build and run it.
 
-This is a comparison, not a benchmark of model quality and not a verdict. Both versions use the same free model, the same instructions and the same tool logic. Only the framework code differs.
+## Purpose
+
+Most framework comparisons are feature tables. This repo is a working side-by-side build with a scorecard from real runs, including what broke.
+
+It is for:
+
+- **Developers choosing between eve and Mastra** who want to read the code and see the friction points.
+- **Anyone who wants a small, complete agent to copy:** tools, human approval, a scheduled job and memory across days.
+- **The framework teams,** as first-time-user feedback. Issues and corrections are welcome.
+
+It is not a benchmark of model quality and not a verdict. Both versions use the same free model, the same instructions and the same tool logic. Only the framework code differs, and the two apps share no code.
 
 > **Status:** both versions were run live (chat, all four tools, approval, restart, digest, memory) against the free model, driven through each framework's HTTP API. Not yet tested: the interactive UIs (eve's terminal UI, Mastra Studio), production builds, deployment, and Telegram/Slack.
 
@@ -20,34 +30,63 @@ Planned next: a Telegram or Slack channel.
 
 ## Layout
 
-| Folder | Framework | Chat interface |
+| Folder | Framework | Chat interface | Needs |
+|---|---|---|---|
+| [`eve/`](eve) | eve 1.5 | Terminal UI | Node 26 |
+| [`mastra/`](mastra) | Mastra 1.x | Mastra Studio in the browser | Node 22.13+ |
+
+Where the same piece lives in each app:
+
+| Piece | eve | Mastra |
 |---|---|---|
-| [`eve/`](eve) | eve | Terminal UI (`npm run dev`) |
-| [`mastra/`](mastra) | Mastra | Mastra Studio in the browser (`npm run dev`) |
+| Model and agent | `eve/agent/agent.ts` | `mastra/src/mastra/agents/research-assistant.ts` |
+| Instructions | `eve/agent/instructions.md` | inside the agent file |
+| Tools | `eve/agent/tools/` | `mastra/src/mastra/tools/` |
+| Daily digest schedule | `eve/agent/schedules/daily-digest.md` | `mastra/src/mastra/index.ts` |
+| Memory | `eve/agent/memory/file.ts` | inside the agent file |
 
-The two projects share no code. Each is self-contained.
+## Get started
 
-## Run it
+You need three things:
 
-You need Node 22+ and three things:
+| Variable | Why | Where to get it |
+|---|---|---|
+| `OPENROUTER_API_KEY` | The model. Both apps use the free `nvidia/nemotron-3-ultra-550b-a55b:free`, which is rate-limited and can be swapped for another free tool-capable model. | [openrouter.ai/keys](https://openrouter.ai/keys) |
+| `TAVILY_API_KEY` | The `web_search` tool. A model can't search the web itself, and the digest needs it to find news. | [tavily.com](https://tavily.com) (free tier) |
+| none for GitHub | The GitHub tool uses the public API (about 60 requests an hour per IP address). | |
 
-- `OPENROUTER_API_KEY`: a free OpenRouter key. Both use the free model `nvidia/nemotron-3-ultra-550b-a55b:free`, which is rate-limited and may be swapped for another free tool-capable model.
-- `TAVILY_API_KEY`: a free Tavily key, for web search.
-- GitHub: no key needed; the tool uses the public API.
-
-Each app has a `.env.example` that explains what each key is for. Copy it to `.env.local`, fill it in, then:
+Each app has a `.env.example` that explains these. Pick one app and run:
 
 ```bash
 cd eve      # or: cd mastra
-cp .env.example .env.local   # then edit .env.local
+cp .env.example .env.local   # then add your keys
 npm install
 npm run dev
 ```
 
-Neither dev server fires schedules on a timer. Trigger the digest by hand:
+- **eve:** opens its terminal UI. For scripts, `npx eve dev --no-ui` serves the HTTP API at `http://127.0.0.1:2000`.
+- **Mastra:** serves Studio at `http://localhost:4111` and the API at `/api`.
+
+### Try it
+
+- "What are the last 3 pull requests on vercel/eve?" uses the GitHub tool.
+- "Summarize https://github.com/vercel/eve" uses the fetch tool.
+- "What's new with Next.js this week?" uses search, then fetch, with citations.
+- "Save a note titled test with the content hello" pauses and asks you to approve.
+- "Follow the topic Rust language" updates memory; the next digest includes it.
+
+### Run the digest by hand
+
+Neither dev server fires schedules on a timer (a built server, `eve start` or `mastra start`, does). Trigger it yourself:
 
 - eve: `curl -X POST http://localhost:2000/eve/v1/dev/schedules/daily-digest`
 - Mastra: `curl http://localhost:4111/api/schedules` to find the id, then `curl -X POST http://localhost:4111/api/schedules/<id>/run`
+
+The digest appears in `digests/` (in Mastra's case under `src/mastra/public/`, see the build notes).
+
+### Test the restart behaviour
+
+Ask either agent to save a note, leave the approval unanswered, kill the server and start it again, then approve. eve needs `eve dev --resume` for this.
 
 ## Scorecard
 
@@ -85,10 +124,21 @@ Found by running it:
 - **eve restart:** without `--resume`, a session from an earlier `eve dev` run stays dormant (per its docs). I only tested with the flag.
 - **Not verified:** whether Mastra Studio keeps the shared `owner` memory ID. All Mastra tests passed the ID explicitly through the API.
 
+## Roadmap
+
+- Telegram (or Slack) channel in both apps.
+- Production builds and a deploy for each, to fill in the deploy row.
+- Test the interactive UIs and measure time to first working version.
+- Move the digest topics out of the prompt into config.
+
+## Contributing
+
+Issues and pull requests are welcome, especially corrections where a framework would normally be used differently. Keep the two apps behaviourally equivalent: a change to a tool or the instructions in one app should be mirrored in the other. See [`AGENTS.md`](AGENTS.md) for the working rules.
+
 ## Caveats
 
 - Versions tested: eve 1.5.0, `@mastra/core` 1.86.0. Both frameworks move fast, so results apply to those versions.
-- Written from each framework's docs and first-time use. If either would be written differently by its maintainers, corrections are welcome as issues or pull requests.
+- Written from each framework's docs and first-time use. If either would be written differently by its maintainers, corrections are welcome.
 - Free models are rate-limited and vary in tool-calling quality, which can look like a framework problem when it isn't.
 
 ## License
