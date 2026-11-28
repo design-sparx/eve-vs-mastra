@@ -1,0 +1,37 @@
+import { Mastra } from '@mastra/core/mastra'
+import { LibSQLStore } from '@mastra/libsql'
+import { OWNER_RESOURCE_ID, researchAssistant } from './agents/research-assistant'
+
+export const mastra = new Mastra({
+  agents: { researchAssistant },
+  // Needed for tool-approval snapshots, memory and schedules. Local file, survives restarts.
+  storage: new LibSQLStore({ id: 'mastra-storage', url: 'file:./mastra.db' }),
+})
+
+const DIGEST_SCHEDULE_ID = 'daily-digest'
+
+const DIGEST_PROMPT = `Create today's digest.
+
+1. Read the "Followed topics" list in your working memory.
+2. For each topic, use web_search to find news from the last day or two, then read the best one or two results with fetch_url.
+3. Skip any item whose URL is listed under "Already reported in digests". Those were in an earlier digest.
+4. Call write_digest exactly once with markdown that has one section per topic. Each item is a bullet with a one-line summary and its source URL. If a topic has nothing new, say so in its section. Do not invent items.
+5. Add one line per URL you reported to "Already reported in digests", in the form "YYYY-MM-DD <url>". Remove lines older than 14 days.`
+
+// Mastra has no file convention for code-defined agents, so register the schedule at startup.
+// Idempotent: skipped when the stored schedule already exists.
+async function ensureDigestSchedule() {
+  if (await mastra.schedules.get(DIGEST_SCHEDULE_ID)) return
+  await mastra.schedules.create({
+    id: DIGEST_SCHEDULE_ID,
+    agentId: 'researchAssistant',
+    cron: '0 8 * * *',
+    prompt: DIGEST_PROMPT,
+    name: 'Daily digest',
+    // Threaded so the run reads and writes the same working memory as chat.
+    threadId: 'daily-digest',
+    resourceId: OWNER_RESOURCE_ID,
+  })
+}
+
+ensureDigestSchedule().catch((error) => console.error('Failed to register digest schedule', error))
