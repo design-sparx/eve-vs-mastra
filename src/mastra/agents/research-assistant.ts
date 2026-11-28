@@ -1,0 +1,44 @@
+import { Agent } from '@mastra/core/agent'
+import { Memory } from '@mastra/memory'
+import { fetchUrl } from '../tools/fetch-url'
+import { githubRecentPrs } from '../tools/github-recent-prs'
+import { saveNote } from '../tools/save-note'
+import { webSearch } from '../tools/web-search'
+import { writeDigest } from '../tools/write-digest'
+
+// Single-user app: one fixed resource so chat and scheduled runs share working memory.
+export const OWNER_RESOURCE_ID = 'owner'
+
+export const researchAssistant = new Agent({
+  id: 'research-assistant',
+  name: 'Research Assistant',
+  instructions: `You are a personal research assistant. Answer questions about software and tech news concisely.
+
+- When asked about a URL or a topic that needs fresh information, use your tools instead of guessing.
+- Cite the URL you read for every claim taken from a page.
+- If a tool fails, say so plainly; do not invent content.
+- Use save_note only when the user asks to save something. Saving requires the user to approve; if denied, do not retry.
+- When the user asks you to follow or unfollow a topic, update the "Followed topics" list in your working memory.`,
+  // Same free OpenRouter model as the eve version. Needs OPENROUTER_API_KEY.
+  model: 'openrouter/nvidia/nemotron-3-ultra-550b-a55b:free',
+  tools: { webSearch, fetchUrl, githubRecentPrs, saveNote, writeDigest },
+  memory: new Memory({
+    options: {
+      workingMemory: {
+        enabled: true,
+        scope: 'resource',
+        template: `# Research assistant memory
+
+## Followed topics
+- Next.js
+- AI agent frameworks
+
+## Already reported in digests (date, url)
+`,
+      },
+    },
+  }),
+  defaultOptions: {
+    memory: { resource: OWNER_RESOURCE_ID, thread: 'chat' },
+  },
+})
