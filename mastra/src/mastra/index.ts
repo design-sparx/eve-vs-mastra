@@ -1,11 +1,12 @@
 import { Mastra } from '@mastra/core/mastra'
 import { LibSQLStore } from '@mastra/libsql'
 import { OWNER_RESOURCE_ID, researchAssistant } from './agents/research-assistant'
+import { DB_URL } from './paths'
 
 export const mastra = new Mastra({
   agents: { researchAssistant },
   // Needed for tool-approval snapshots, memory and schedules. Local file, survives restarts.
-  storage: new LibSQLStore({ id: 'mastra-storage', url: 'file:./mastra.db' }),
+  storage: new LibSQLStore({ id: 'mastra-storage', url: DB_URL }),
 })
 
 const DIGEST_SCHEDULE_ID = 'daily-digest'

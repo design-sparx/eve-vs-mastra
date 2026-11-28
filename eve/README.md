@@ -36,4 +36,16 @@ The built-in sandbox tools (`bash`, file tools) need Docker. The first start bui
 npm run typecheck
 ```
 
+## Production
+
+```bash
+npm run build
+EVE_BASIC_AUTH_USER=me EVE_BASIC_AUTH_PASSWORD=choose-one PORT=3100 npx eve start --host 127.0.0.1
+```
+
+- Production rejects every request unless an authenticator accepts it. `agent/channels/eve.ts` accepts a shared username and password from `EVE_BASIC_AUTH_USER` and `EVE_BASIC_AUTH_PASSWORD`; unset, it stays closed. Clients send HTTP Basic credentials (`new Client({ baseUrl, auth: { basic: { username, password } } })`).
+- Memory is stored in `.data/memory` by `agent/lib/local-file-backend.ts`, because eve only provides Vercel Blob and in-memory storage. `EVE_MEMORY_DIR` changes the folder. On Vercel the default Blob storage is used instead.
+- `eve start` runs the schedule on its timer (cron `0 8 * * *`). Dev does not.
+- `eve dev` and `eve start` share `.eve/.workflow-data`. If starting production logs errors about old sessions, stop the server and delete that folder.
+
 Keys, what they're for and the free-tier limits are in the [root README](../README.md#get-started). Working rules for contributors and agents are in [`AGENTS.md`](AGENTS.md) and the [root `AGENTS.md`](../AGENTS.md). This app must stay behaviourally equivalent to [`../mastra`](../mastra).

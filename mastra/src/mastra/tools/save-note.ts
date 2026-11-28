@@ -2,8 +2,8 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { createTool } from '@mastra/core/tools'
 import { z } from 'zod'
+import { NOTES_DIR } from '../paths'
 
-const NOTES_DIR = 'notes'
 
 const slugify = (title: string) =>
   title

@@ -12,3 +12,5 @@ digests
 
 !.env.example
 .scratch
+
+.data

@@ -14,7 +14,7 @@ It is for:
 
 It is not a benchmark of model quality and not a verdict. Both versions use the same free model, the same instructions and the same tool logic. Only the framework code differs, and the two apps share no code.
 
-> **Status:** both versions were run live (chat, all four tools, approval, restart, digest, memory) against free models, first OpenRouter and then Gemini, driven through each framework's HTTP API. Not yet tested: the interactive UIs (eve's terminal UI, Mastra Studio), production builds, deployment, and Telegram/Slack.
+> **Status:** both versions were run live (chat, all four tools, approval, restart, digest, memory) against free models, first OpenRouter and then Gemini, driven through each framework's HTTP API, and both production builds were built and run locally. Not yet tested: the interactive UIs (eve's terminal UI, Mastra Studio), a real deployment, and Telegram/Slack.
 
 ## The agent
 
@@ -105,13 +105,13 @@ Measured first on an OpenRouter free model, then the digest, memory and approval
 | Criterion | eve | Mastra |
 |---|---|---|
 | Time to first working version | not measured | not measured |
-| Lines of code written (agent files, tools, schedule, memory) | ~204 | ~246 |
+| Lines of code written (agent files, tools, schedule, memory, production wiring) | ~278 | ~280 |
 | Approval pause works | Yes. Custom prompt shown, nothing written until approved | Yes. Generic prompt (tool name and args), nothing written until approved |
 | Survives kill/restart while paused | Yes, but only when restarted with `eve dev --resume` | Yes. Approve after restart; the pending run persisted in the local SQLite file |
 | Scheduled digest | Yes, fired via the dev route | Yes, after fixing a bug (see below), fired via the schedules API |
 | Memory across sessions | Yes. Topics and reported URLs saved; 2nd run chose different sources | Yes. Topic followed in chat used by the digest; 2nd run mostly chose different sources |
 | Debugging / tracing | not compared | not compared |
-| Deploy steps | not tested | not tested |
+| Production build and run (`build` then `start`, self-hosted, no Vercel) | Works. Needed: a login (production is closed by default) and a custom memory storage backend. Schedule compiled in; timer not waited on | Works. Needed: nothing for it to run, but the build shipped my dev database until I moved data paths out of `public/`. API is open by default |
 
 ## Build notes so far
 
@@ -130,7 +130,11 @@ Found by running it:
 - **The model doesn't know today's date.** Mastra's first digest was headed 2025-12-19 and returned stale news; fix: build the instructions with the current date. eve's agent ran its built-in `date` command with a stronger model, but the lite Gemini model guessed "June 7, 2026" in two digests, so eve now has `agent/instructions/today.ts` (a `defineDynamic` instruction). After that the lite model searched for the right month.
 - **The lite model sometimes skips tools.** In one Mastra digest run it replied "Done" without calling any tool, because the shared `daily-digest` thread already held an earlier digest. The next run called every tool. A digest costs about 5 to 7 model requests in eve and about the same in Mastra.
 - **Lite digests are thin.** The items are often evergreen articles rather than news, and index pages such as `nextjs.org/blog` can be recorded as "reported", which then blocks them as a source.
-- **Mastra dev runs from `src/mastra/public`.** Relative paths (`notes/`, `digests/`, `mastra.db`) land there, not in the project root. They are git-ignored and not served over HTTP in dev, but that folder is copied into the build output, so use absolute paths before deploying.
+- **Mastra copies `src/mastra/public` into the build, and `mastra dev` runs from there.** Relative paths (`notes/`, `digests/`, `mastra.db`) landed in that folder, so `mastra build` shipped my dev database, notes and digests inside `.mastra/output`. Fix: `src/mastra/paths.ts` resolves data from the project root (`APP_DATA_ROOT` overrides it), and `public/` stays empty. Check your build output for stray data before deploying any app.
+- **eve production is closed by default.** `eve start` returned 401 to every request until an authenticator was set. `agent/channels/eve.ts` now accepts an optional shared username and password (`EVE_BASIC_AUTH_USER`, `EVE_BASIC_AUTH_PASSWORD`); with them unset, production stays closed. Mastra's API answered `GET /api/schedules` with no credentials, so put auth in front of it before exposing it.
+- **eve file memory needs a storage backend outside Vercel and `eve dev`.** Dev uses in-memory storage (lost on restart), and `eve start` failed the turn with `fileMemory() requires an explicit backend`. `agent/lib/local-file-backend.ts` (about 50 lines) stores the memory document in `.data/memory`, so memory survives restarts in dev and production. Mastra's local SQLite storage needed no equivalent.
+- **eve dev and eve start share one local store** (`.eve/.workflow-data`). Starting the production server replayed old dev sessions and logged errors for them; deleting the folder fixed it.
+- **Both production servers kept state across a restart:** an approval left pending was approved after killing and restarting, and eve's memory was still there. The digest ran on the built Mastra server; for eve the cron `0 8 * * *` is compiled into the build, but I did not wait for the timer.
 - **eve has built-in tools** (`bash`, `web_fetch`) that overlap with some custom ones. The model sometimes used `web_fetch` instead of `fetch_url`.
 - **Digest quality is limited by the free model and search:** the "AI agent frameworks" topic returned security news in one eve run, and Mastra's second run reused the `blog.rust-lang.org` index URL, whose content changes, so URL-based dedupe is imperfect.
 - **eve restart:** without `--resume`, a session from an earlier `eve dev` run stays dormant (per its docs). I only tested with the flag.
@@ -139,7 +143,7 @@ Found by running it:
 ## Roadmap
 
 - Telegram (or Slack) channel in both apps.
-- Production builds and a deploy for each, to fill in the deploy row.
+- A real deploy for each (Vercel for eve, Mastra platform or a container), to extend the deploy row beyond a local `build` and `start`.
 - Test the interactive UIs and measure time to first working version.
 - Move the digest topics out of the prompt into config.
 

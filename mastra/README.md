@@ -22,7 +22,16 @@ curl -X POST http://localhost:4111/api/agents/researchAssistant/generate \
 
 Dev never fires schedules on a timer, so trigger the digest by hand. List schedules with `GET /api/schedules`, then `POST /api/schedules/agent_daily-digest/run`.
 
-`mastra dev` runs from `src/mastra/public`, so `notes/`, `digests/` and `mastra.db` are created there, not in the project root.
+Runtime data goes to the project root, not `src/mastra/public` (which `mastra build` copies into the deployable output): the database in `.data/mastra.db`, notes in `notes/`, digests in `digests/`. Set `APP_DATA_ROOT` to put them elsewhere.
+
+## Production
+
+```bash
+npm run build
+npm start          # serves on http://localhost:4111, runs the schedule on its timer
+```
+
+The API is open by default. Put authentication in front of it before exposing it.
 
 ## Where things are
 

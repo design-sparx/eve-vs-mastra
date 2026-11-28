@@ -2,8 +2,8 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { createTool } from '@mastra/core/tools'
 import { z } from 'zod'
+import { DIGESTS_DIR } from '../paths'
 
-const DIGESTS_DIR = 'digests'
 
 export const writeDigest = createTool({
   id: 'write_digest',
