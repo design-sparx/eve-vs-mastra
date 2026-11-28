@@ -12,7 +12,11 @@ export const OWNER_RESOURCE_ID = 'owner'
 export const researchAssistant = new Agent({
   id: 'research-assistant',
   name: 'Research Assistant',
-  instructions: `You are a personal research assistant. Answer questions about software and tech news concisely.
+  // A function, so the model gets today's date on every call. Without it the model guesses
+  // the date and searches for stale news. (eve's built-in bash tool covers this.)
+  instructions: () => `You are a personal research assistant. Answer questions about software and tech news concisely.
+
+Today's date is ${new Date().toLocaleDateString('sv-SE')}.
 
 - When asked about a URL or a topic that needs fresh information, use your tools instead of guessing.
 - Cite the URL you read for every claim taken from a page.

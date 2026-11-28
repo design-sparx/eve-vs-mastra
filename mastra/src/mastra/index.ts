@@ -9,6 +9,7 @@ export const mastra = new Mastra({
 })
 
 const DIGEST_SCHEDULE_ID = 'daily-digest'
+const DIGEST_THREAD_ID = 'daily-digest'
 
 const DIGEST_PROMPT = `Create today's digest.
 
@@ -21,6 +22,16 @@ const DIGEST_PROMPT = `Create today's digest.
 // Mastra has no file convention for code-defined agents, so register the schedule at startup.
 // Idempotent: skipped when the stored schedule already exists.
 async function ensureDigestSchedule() {
+  // A threaded schedule fails with `thread "..." not found` unless the thread exists.
+  const memory = await researchAssistant.getMemory()
+  if (memory && !(await memory.getThreadById({ threadId: DIGEST_THREAD_ID }))) {
+    await memory.createThread({
+      threadId: DIGEST_THREAD_ID,
+      resourceId: OWNER_RESOURCE_ID,
+      title: 'Daily digest',
+    })
+  }
+
   if (await mastra.schedules.get(DIGEST_SCHEDULE_ID)) return
   await mastra.schedules.create({
     id: DIGEST_SCHEDULE_ID,
@@ -29,7 +40,7 @@ async function ensureDigestSchedule() {
     prompt: DIGEST_PROMPT,
     name: 'Daily digest',
     // Threaded so the run reads and writes the same working memory as chat.
-    threadId: 'daily-digest',
+    threadId: DIGEST_THREAD_ID,
     resourceId: OWNER_RESOURCE_ID,
   })
 }
