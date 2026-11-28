@@ -18,7 +18,7 @@ src/mastra/
 - **Instructions are a function** so the model gets today's date. Don't turn them back into a plain string.
 - **Approval:** `save_note` has `requireApproval: true`. Approvals need the storage adapter in `index.ts` (snapshot state). `write_digest` has no approval on purpose, because it runs unattended.
 - **File paths:** `mastra dev` runs from `src/mastra/public`, so relative paths like `notes/`, `digests/` and `mastra.db` land there. See the README build notes before changing them.
-- **The model** is the string `google/gemini-3.6-flash`; it reads `GOOGLE_GENERATIVE_AI_API_KEY` from `.env.local`.
+- **The model** is the string `google/gemini-3.5-flash-lite`; it reads `GOOGLE_GENERATIVE_AI_API_KEY` from `.env.local`.
 - TypeScript here has `"types": ["node"]` in `tsconfig.json` because TypeScript 6 no longer includes Node types automatically.
 
 ## Docs and skills

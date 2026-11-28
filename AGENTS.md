@@ -6,7 +6,7 @@ The same research-assistant agent built twice, in `eve/` and `mastra/`, to compa
 
 - **Keep the apps equivalent.** A change to a tool, the instructions, the model or the digest prompt in one app must be mirrored in the other. The comparison is only fair if behaviour matches. Framework-specific code is the only thing that may differ.
 - **No shared code.** Each app is self-contained and has its own `package.json`, lockfile and `.gitignore`. Do not add a shared package or a root workspace.
-- **Same model in both:** `gemini-3.6-flash` through the Google Gemini API (`GOOGLE_GENERATIVE_AI_API_KEY`). Change it in both places or neither. The model was OpenRouter `nvidia/nemotron-3-ultra-550b-a55b:free` earlier; its daily free limit ran out during testing.
+- **Same model in both:** `gemini-3.5-flash-lite` through the Google Gemini API (`GOOGLE_GENERATIVE_AI_API_KEY`). Change it in both places or neither. The model was OpenRouter `nvidia/nemotron-3-ultra-550b-a55b:free` earlier; its daily free limit ran out during testing.
 - **Record what you observe.** When a run surprises you (a bug, a gotcha, a framework difference), add it to the README's "Build notes". Don't claim anything in the scorecard that you didn't run.
 - **Secrets stay local.** Keys live in each app's `.env.local` (ignored). `.env.example` documents them and is committed. Never print key values. `notes/` and `digests/` are ignored.
 

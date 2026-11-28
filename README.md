@@ -51,7 +51,7 @@ You need three things:
 
 | Variable | Why | Where to get it |
 |---|---|---|
-| `GOOGLE_GENERATIVE_AI_API_KEY` | The model. Both apps use `gemini-3.6-flash` through the Google Gemini API. The free tier is rate-limited per minute and per day. | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) |
+| `GOOGLE_GENERATIVE_AI_API_KEY` | The model. Both apps use `gemini-3.5-flash-lite` through the Google Gemini API. The free tier is rate-limited per minute and per day. | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) |
 | `TAVILY_API_KEY` | The `web_search` tool. A model can't search the web itself, and the digest needs it to find news. | [tavily.com](https://tavily.com) (free tier) |
 | none for GitHub | The GitHub tool uses the public API (about 60 requests an hour per IP address). | |
 
@@ -110,7 +110,7 @@ Observed while building, not benchmarks:
 - **Setup:** eve worked right after `init`. Mastra needed a storage package (`@mastra/libsql`) and a memory package before approval and memory would work.
 - **Chat UI:** eve ships a terminal UI. Mastra's chat is the web Studio.
 - **Registration:** eve finds the agent, tools and schedule from folders. Mastra needs the agent registered in code, and the schedule created at startup for a code-defined agent.
-- **Non-gateway models:** eve needed `modelContextWindowTokens` set and the `@ai-sdk/google` package, because its model catalog is the Vercel AI Gateway. Mastra took a `google/gemini-3.6-flash` model string with no extra package.
+- **Non-gateway models:** eve needed `modelContextWindowTokens` set and the `@ai-sdk/google` package, because its model catalog is the Vercel AI Gateway. Mastra took a `google/gemini-3.5-flash-lite` model string with no extra package.
 - **Approval:** one flag on the tool in Mastra (`requireApproval`), a policy helper in eve (`approval: always()`).
 - **Memory in schedules:** eve's `byPrincipal` memory scope turns memory off for scheduled runs, so a fixed scope is needed. Mastra's scheduled run needs a thread and resource ID to get any memory.
 
@@ -139,7 +139,7 @@ Issues and pull requests are welcome, especially corrections where a framework w
 
 - Versions tested: eve 1.5.0, `@mastra/core` 1.86.0. Both frameworks move fast, so results apply to those versions.
 - Written from each framework's docs and first-time use. If either would be written differently by its maintainers, corrections are welcome.
-- Free tiers are rate-limited and models vary in tool-calling quality, which can look like a framework problem when it isn't. The first live runs used an OpenRouter free model, and testing both apps exhausted its daily free limit within a day. That is why the repo now uses Gemini. The scorecard results were measured on the OpenRouter model (`nvidia/nemotron-3-ultra-550b-a55b:free`). On Gemini only part of eve has been re-checked: the GitHub, search and fetch tools, approval, and approval after a restart all worked. The digest hit Gemini's free-tier quota, and Mastra has not been re-run on Gemini. `gemini-3.8-flash` and `gemini-3.7-flash` were overloaded when tried, so the repo uses `gemini-3.6-flash`.
+- Free tiers are rate-limited and models vary in tool-calling quality, which can look like a framework problem when it isn't. The first live runs used an OpenRouter free model, and testing both apps exhausted its daily free limit within a day. That is why the repo now uses Gemini. The scorecard results were measured on the OpenRouter model (`nvidia/nemotron-3-ultra-550b-a55b:free`). On Gemini only part of the work has been re-checked. eve: the GitHub, search and fetch tools, approval, and approval after a restart worked on `gemini-3.6-flash`. Mastra: following a topic and the digest trigger worked on `gemini-3.5-flash-lite`, but in the last digest run the model replied "Done" without calling any tool, because the thread already held an earlier digest, so no file was written. Gemini's free tier caps requests per model per day (`GenerateRequestsPerDayPerProjectPerModel-FreeTier`), and one digest is roughly 10 requests, so `gemini-3.6-flash` and `gemini-3.5-flash` ran out during testing. `gemini-3.8-flash` and `gemini-3.7-flash` were overloaded when tried. The repo now uses `gemini-3.5-flash-lite`, whose tool-calling reliability is untested beyond the above.
 
 ## License
 
