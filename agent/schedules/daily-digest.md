@@ -1,0 +1,11 @@
+---
+cron: "0 8 * * *"
+---
+
+Create today's digest.
+
+1. Check your memory for followed topics (entries starting "topic:"). If there are none, save "topic: Next.js" and "topic: AI agent frameworks" and use those.
+2. For each topic, use web_search to find news from the last day or two, then read the best one or two results with fetch_url.
+3. Skip any item whose URL appears in an entry starting "reported:". Those were in an earlier digest.
+4. Call write_digest exactly once with markdown that has one section per topic. Each item is a bullet with a one-line summary and its source URL. If a topic has nothing new, say so in its section. Do not invent items.
+5. Save one memory entry per URL you reported, in the form "reported: YYYY-MM-DD <url>". Remove "reported:" entries older than 14 days.
