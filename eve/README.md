@@ -1,34 +1,39 @@
-# eve-assistant
+# eve app
 
-This is an [eve](https://eve.dev) agent bootstrapped with [`eve init`](https://eve.dev/docs/reference/cli#eve-init).
+The [eve](https://eve.dev) half of the [eve vs Mastra](../README.md) comparison: a personal research assistant with web search, page fetch, a GitHub tool, approval before saving notes, a daily digest and memory across days.
 
-## Getting started
+## Run it
 
-First, run the development server:
-
-```bash
-eve dev
-```
-
-The development TUI opens an interactive session where you can send messages to your agent.
-
-Start by editing `agent/instructions.md` to define the agent's identity, purpose, tone, and response guidelines. Configure its model and runtime behavior in `agent/agent.ts`.
-
-Add capabilities under `agent/`, including tools, connections, channels, skills, subagents, and schedules. eve reloads your changes as you work.
-
-## Learn more
-
-To learn more about eve, explore these resources:
-
-- [eve documentation](https://eve.dev/docs) — learn about eve's features and authoring APIs.
-- [eve on GitHub](https://github.com/vercel/eve) — view the source and contribute.
-
-## Deploy on Vercel
-
-Deploy your agent to [Vercel](https://vercel.com) from the project root:
+Needs Node 26 (see `.nvmrc`).
 
 ```bash
-eve deploy
+cp .env.example .env.local   # PowerShell: Copy-Item .env.example .env.local; then add your keys
+npm install
+npm run dev                  # opens eve's terminal UI
 ```
 
-`eve deploy` links a Vercel project if needed and deploys the agent to production. See the [eve deployment documentation](https://eve.dev/docs/guides/deployment/vercel) for authentication, environment variables, and deployment options.
+For scripts and tests, run `npx eve dev --no-ui` and call the HTTP API at `http://127.0.0.1:2000`. Dev never fires schedules on a timer, so trigger the digest by hand:
+
+```bash
+curl -X POST http://localhost:2000/eve/v1/dev/schedules/daily-digest
+```
+
+The built-in sandbox tools (`bash`, file tools) need Docker. The first start builds a sandbox image, which takes a moment.
+
+## Where things are
+
+| Piece | Location |
+|---|---|
+| Model and runtime config | `agent/agent.ts` (model overridable with `GEMINI_MODEL`) |
+| Instructions | `agent/instructions.md`, plus `agent/instructions/today.ts` for today's date |
+| Tools | `agent/tools/`: `web_search`, `fetch_url`, `github_recent_prs`, `save_note` (needs approval), `write_digest` |
+| Daily digest | `agent/schedules/daily-digest.md` |
+| Memory | `agent/memory/file.ts` (fixed `owner` scope so scheduled runs get memory too) |
+
+## Check your change
+
+```bash
+npm run typecheck
+```
+
+Keys, what they're for and the free-tier limits are in the [root README](../README.md#get-started). Working rules for contributors and agents are in [`AGENTS.md`](AGENTS.md) and the [root `AGENTS.md`](../AGENTS.md). This app must stay behaviourally equivalent to [`../mastra`](../mastra).

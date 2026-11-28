@@ -55,11 +55,11 @@ You need three things:
 | `TAVILY_API_KEY` | The `web_search` tool. A model can't search the web itself, and the digest needs it to find news. | [tavily.com](https://tavily.com) (free tier) |
 | none for GitHub | The GitHub tool uses the public API (about 60 requests an hour per IP address). | |
 
-Each app has a `.env.example` that explains these. Pick one app and run:
+Each app has a `.env.example` that explains these, and an `.nvmrc` (`nvm use` picks the right Node). Pick one app and run:
 
 ```bash
 cd eve      # or: cd mastra
-cp .env.example .env.local   # then add your keys
+cp .env.example .env.local   # PowerShell: Copy-Item .env.example .env.local; then add your keys
 npm install
 npm run dev
 ```
@@ -145,7 +145,7 @@ Found by running it:
 
 ## Contributing
 
-Issues and pull requests are welcome, especially corrections where a framework would normally be used differently. Keep the two apps behaviourally equivalent: a change to a tool or the instructions in one app should be mirrored in the other. See [`AGENTS.md`](AGENTS.md) for the working rules.
+Issues and pull requests are welcome, especially corrections where a framework would normally be used differently. Keep the two apps behaviourally equivalent: a change to a tool or the instructions in one app should be mirrored in the other. Run `npm run typecheck` in the app you changed (CI runs it for both). See [`AGENTS.md`](AGENTS.md) for the working rules, and each app's own README for where things live.
 
 ## Caveats
 

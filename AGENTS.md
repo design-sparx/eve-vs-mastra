@@ -13,7 +13,7 @@ The same research-assistant agent built twice, in `eve/` and `mastra/`, to compa
 ## Running things
 
 - Install and run one heavy command at a time (typecheck, install, build). Scope it to one app.
-- Typecheck: in `eve/` run `npm run typecheck`; in `mastra/` run `npx tsc --noEmit`.
+- Typecheck: run `npm run typecheck` in the app you changed (CI does the same for both).
 - Drive the apps without their UIs. Don't run `eve dev` bare, because it opens an interactive terminal UI.
   - eve: `npx eve dev --no-ui` (API at `http://127.0.0.1:2000`, ready line `[DEV] ready at`). Add `--resume` to recover paused sessions after a restart. Client SDK: `import { Client } from "eve/client"`.
   - Mastra: `npm run dev` (Studio `http://localhost:4111`, API `/api`). Chat via `POST /api/agents/researchAssistant/generate` or `/stream`, with `"memory":{"thread":"chat","resource":"owner"}`. Approve with `/approve-tool-call-generate` (`runId`, `toolCallId`).
