@@ -10,3 +10,5 @@ dist
 *.tsbuildinfo
 notes
 digests
+
+!.env.example

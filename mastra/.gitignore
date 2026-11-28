@@ -9,3 +9,5 @@ dist
 *.duckdb.wal
 notes
 digests
+
+!.env.example
