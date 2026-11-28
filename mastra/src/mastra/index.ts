@@ -14,7 +14,7 @@ const DIGEST_THREAD_ID = 'daily-digest'
 const DIGEST_PROMPT = `Create today's digest.
 
 1. Your working memory is already in your context. Followed topics are the "Followed topics" list in it. Never look for memory with shell commands.
-2. For each topic, use web_search to find news from the last day or two, then read the best one or two results with fetch_url.
+2. For each topic, call web_search once (maxResults 3) for news from the last day or two, then read at most one result per topic with fetch_url. Make independent tool calls together in the same step, because each step costs one model request.
 3. Skip any item whose URL is listed under "Already reported in digests". Those were in an earlier digest.
 4. Call write_digest exactly once with markdown that has one section per topic. Each item is a bullet with a one-line summary and its source URL. If a topic has nothing new, say so in its section. Do not invent items.
 5. Add one line per URL you reported to "Already reported in digests", in the form "YYYY-MM-DD <url>". Remove lines older than 14 days.`

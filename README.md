@@ -67,6 +67,16 @@ npm run dev
 - **eve:** opens its terminal UI. For scripts, `npx eve dev --no-ui` serves the HTTP API at `http://127.0.0.1:2000`.
 - **Mastra:** serves Studio at `http://localhost:4111` and the API at `/api`.
 
+### Staying on the free tier
+
+The repo is meant to run for free, and free tiers are tight:
+
+- **Gemini caps requests per model per day** (`GenerateRequestsPerDayPerProjectPerModel-FreeTier`). Every model step is one request, and a tool-using turn is several. One digest is roughly 10 requests, so a handful of digests and chats can use a model up for the day.
+- **When a model runs out,** set `GEMINI_MODEL` in `.env.local` to another model (each model has its own daily count). The `.env.example` shows how to list the models your key can use. Use the same model in both apps when comparing.
+- **Some models are busy or closed to new users** (`high demand`, `no longer available to new users`). Try another one.
+- **Lite models** have more free quota but follow instructions less reliably, for example skipping tool calls.
+- **Spend fewer requests:** trigger the digest once per app per day, and avoid repeated test turns.
+
 ### Try it
 
 - "What are the last 3 pull requests on vercel/eve?" uses the GitHub tool.
