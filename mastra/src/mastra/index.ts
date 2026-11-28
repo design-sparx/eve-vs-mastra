@@ -13,7 +13,7 @@ const DIGEST_THREAD_ID = 'daily-digest'
 
 const DIGEST_PROMPT = `Create today's digest.
 
-1. Read the "Followed topics" list in your working memory.
+1. Your working memory is already in your context. Followed topics are the "Followed topics" list in it. Never look for memory with shell commands.
 2. For each topic, use web_search to find news from the last day or two, then read the best one or two results with fetch_url.
 3. Skip any item whose URL is listed under "Already reported in digests". Those were in an earlier digest.
 4. Call write_digest exactly once with markdown that has one section per topic. Each item is a bullet with a one-line summary and its source URL. If a topic has nothing new, say so in its section. Do not invent items.
@@ -32,7 +32,14 @@ async function ensureDigestSchedule() {
     })
   }
 
-  if (await mastra.schedules.get(DIGEST_SCHEDULE_ID)) return
+  // Keep the stored prompt in sync with this file; a stored schedule is not re-read from code.
+  const existing = await mastra.schedules.get(DIGEST_SCHEDULE_ID)
+  if (existing) {
+    if (!('prompt' in existing) || existing.prompt !== DIGEST_PROMPT) {
+      await mastra.schedules.update(DIGEST_SCHEDULE_ID, { prompt: DIGEST_PROMPT })
+    }
+    return
+  }
   await mastra.schedules.create({
     id: DIGEST_SCHEDULE_ID,
     agentId: 'researchAssistant',
