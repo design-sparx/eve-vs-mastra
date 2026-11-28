@@ -23,8 +23,8 @@ Today's date is ${new Date().toLocaleDateString('sv-SE')}.
 - If a tool fails, say so plainly; do not invent content.
 - Use save_note only when the user asks to save something. Saving requires the user to approve; if denied, do not retry.
 - When the user asks you to follow or unfollow a topic, update the "Followed topics" list in your working memory.`,
-  // Same free OpenRouter model as the eve version. Needs OPENROUTER_API_KEY.
-  model: 'openrouter/nvidia/nemotron-3-ultra-550b-a55b:free',
+  // Same Gemini model as the eve version. Needs GOOGLE_GENERATIVE_AI_API_KEY.
+  model: 'google/gemini-2.5-flash',
   tools: { webSearch, fetchUrl, githubRecentPrs, saveNote, writeDigest },
   memory: new Memory({
     options: {

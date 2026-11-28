@@ -1,10 +1,10 @@
 import { defineAgent } from "eve";
-import { createOpenRouter } from "@openrouter/ai-sdk-provider";
+import { createGoogleGenerativeAI } from "@ai-sdk/google";
 
-const openrouter = createOpenRouter({ apiKey: process.env.OPENROUTER_API_KEY });
+const google = createGoogleGenerativeAI({ apiKey: process.env.GOOGLE_GENERATIVE_AI_API_KEY });
 
 export default defineAgent({
-  model: openrouter("nvidia/nemotron-3-ultra-550b-a55b:free"),
-  // OpenRouter models aren't in the AI Gateway catalog, so eve needs the window size.
-  modelContextWindowTokens: 1_000_000,
+  model: google("gemini-2.5-flash"),
+  // Direct provider models aren't in the AI Gateway catalog, so eve needs the window size.
+  modelContextWindowTokens: 1_048_576,
 });

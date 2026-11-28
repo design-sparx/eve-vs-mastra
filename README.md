@@ -14,7 +14,7 @@ It is for:
 
 It is not a benchmark of model quality and not a verdict. Both versions use the same free model, the same instructions and the same tool logic. Only the framework code differs, and the two apps share no code.
 
-> **Status:** both versions were run live (chat, all four tools, approval, restart, digest, memory) against the free model, driven through each framework's HTTP API. Not yet tested: the interactive UIs (eve's terminal UI, Mastra Studio), production builds, deployment, and Telegram/Slack.
+> **Status:** both versions were run live (chat, all four tools, approval, restart, digest, memory) against a free model, driven through each framework's HTTP API. Not yet tested: the interactive UIs (eve's terminal UI, Mastra Studio), production builds, deployment, and Telegram/Slack.
 
 ## The agent
 
@@ -51,7 +51,7 @@ You need three things:
 
 | Variable | Why | Where to get it |
 |---|---|---|
-| `OPENROUTER_API_KEY` | The model. Both apps use the free `nvidia/nemotron-3-ultra-550b-a55b:free`, which is rate-limited and can be swapped for another free tool-capable model. | [openrouter.ai/keys](https://openrouter.ai/keys) |
+| `GOOGLE_GENERATIVE_AI_API_KEY` | The model. Both apps use `gemini-2.5-flash` through the Google Gemini API. The free tier is rate-limited per minute and per day. | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) |
 | `TAVILY_API_KEY` | The `web_search` tool. A model can't search the web itself, and the digest needs it to find news. | [tavily.com](https://tavily.com) (free tier) |
 | none for GitHub | The GitHub tool uses the public API (about 60 requests an hour per IP address). | |
 
@@ -110,7 +110,7 @@ Observed while building, not benchmarks:
 - **Setup:** eve worked right after `init`. Mastra needed a storage package (`@mastra/libsql`) and a memory package before approval and memory would work.
 - **Chat UI:** eve ships a terminal UI. Mastra's chat is the web Studio.
 - **Registration:** eve finds the agent, tools and schedule from folders. Mastra needs the agent registered in code, and the schedule created at startup for a code-defined agent.
-- **Other models:** eve needed `modelContextWindowTokens` set for an OpenRouter model, because its catalog is the Vercel AI Gateway. Mastra took an `openrouter/...` model string with no extra provider package.
+- **Non-gateway models:** eve needed `modelContextWindowTokens` set and the `@ai-sdk/google` package, because its model catalog is the Vercel AI Gateway. Mastra took a `google/gemini-2.5-flash` model string with no extra package.
 - **Approval:** one flag on the tool in Mastra (`requireApproval`), a policy helper in eve (`approval: always()`).
 - **Memory in schedules:** eve's `byPrincipal` memory scope turns memory off for scheduled runs, so a fixed scope is needed. Mastra's scheduled run needs a thread and resource ID to get any memory.
 
@@ -139,7 +139,7 @@ Issues and pull requests are welcome, especially corrections where a framework w
 
 - Versions tested: eve 1.5.0, `@mastra/core` 1.86.0. Both frameworks move fast, so results apply to those versions.
 - Written from each framework's docs and first-time use. If either would be written differently by its maintainers, corrections are welcome.
-- Free models are rate-limited and vary in tool-calling quality, which can look like a framework problem when it isn't.
+- Free tiers are rate-limited and models vary in tool-calling quality, which can look like a framework problem when it isn't. The first live runs used an OpenRouter free model, and testing both apps exhausted its daily free limit within a day. That is why the repo now uses Gemini. The scorecard results were measured on the OpenRouter model (`nvidia/nemotron-3-ultra-550b-a55b:free`) and have **not** been re-run on Gemini.
 
 ## License
 
