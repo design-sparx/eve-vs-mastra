@@ -24,7 +24,7 @@ Today's date is ${new Date().toLocaleDateString('sv-SE')}.
 - Use save_note only when the user asks to save something. Saving requires the user to approve; if denied, do not retry.
 - When the user asks you to follow or unfollow a topic, update the "Followed topics" list in your working memory.`,
   // Same Gemini model as the eve version. Needs GOOGLE_GENERATIVE_AI_API_KEY.
-  model: 'google/gemini-2.5-flash',
+  model: 'google/gemini-3.8-flash',
   tools: { webSearch, fetchUrl, githubRecentPrs, saveNote, writeDigest },
   memory: new Memory({
     options: {
