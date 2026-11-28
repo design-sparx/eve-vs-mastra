@@ -35,11 +35,11 @@ You need Node 22+ and three things:
 - `TAVILY_API_KEY`: a free Tavily key, for web search.
 - GitHub: no key needed; the tool uses the public API.
 
-Copy `.env.example` to `.env.local` inside `eve/` or `mastra/` (it explains what each key is for), fill it in, then:
+Each app has a `.env.example` that explains what each key is for. Copy it to `.env.local`, fill it in, then:
 
 ```bash
 cd eve      # or: cd mastra
-cp .env.example .env.local
+cp .env.example .env.local   # then edit .env.local
 npm install
 npm run dev
 ```
