@@ -71,8 +71,10 @@ npm run dev
 
 The repo is meant to run for free, and free tiers are tight:
 
-- **Gemini caps requests per model per day** (`GenerateRequestsPerDayPerProjectPerModel-FreeTier`). Every model step is one request, and a tool-using turn is several. One digest is roughly 10 requests, so a handful of digests and chats can use a model up for the day.
-- **When a model runs out,** set `GEMINI_MODEL` in `.env.local` to another model (each model has its own daily count). The `.env.example` shows how to list the models your key can use. Use the same model in both apps when comparing.
+- **Gemini limits requests per minute, tokens per minute and requests per day, separately for each model** (for example `GenerateRequestsPerDayPerProjectPerModel-FreeTier`). Every model step is one request, and a tool-using turn is several. A digest takes about 5 to 7 requests in each app.
+- **Limits differ a lot between models.** When this was tested (November 2026), the full Flash models allowed roughly 20 requests a day and 5 a minute, and the Flash Lite models roughly 500 a day and 15 a minute, with about 250K tokens a minute on both. That is why the default is a lite model. On lite, tokens per minute can become the limit first, because the digest feeds fetched pages back to the model.
+- **Treat those numbers as a snapshot, not a promise.** Google changes free-tier limits, and they can differ by account and project. Check your own at [aistudio.google.com/rate-limit](https://aistudio.google.com/rate-limit), which shows each model's peak usage against its limits.
+- **When a model runs out,** set `GEMINI_MODEL` in `.env.local` to another model (each model has its own count). The `.env.example` shows how to list the models your key can use. Use the same model in both apps when comparing.
 - **Some models are busy or closed to new users** (`high demand`, `no longer available to new users`). Try another one.
 - **Lite models** have more free quota but follow instructions less reliably, for example skipping tool calls.
 - **Spend fewer requests:** trigger the digest once per app per day, and avoid repeated test turns.
